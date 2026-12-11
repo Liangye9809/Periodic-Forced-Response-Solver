@@ -294,11 +294,11 @@ figure(501)
 % ind_slip = find(P.slipP_cont == 1);
 
 yyaxis left
-plot(P.Adof(:, 1), P.Adof(:, 5), 'r-', 'LineWidth', 2, 'DisplayName', 'xn'), hold on;
-plot(P.Adof(:, 1), P.Adof(:, 3), 'b-', 'LineWidth', 2, 'DisplayName', 'xt'), hold on, grid on;
+plot(P.Adof(:, 1), P.Adof(:, 5), 'r-', 'LineWidth', 2, 'DisplayName', '$x_n$', 'Marker', '*', 'MarkerSize', 6), hold on;
+plot(P.Adof(:, 1), P.Adof(:, 3), 'b-', 'LineWidth', 2, 'DisplayName', '$x_t$', 'Marker', '.', 'MarkerSize', 18), hold on, grid on;
 % plot(P.Adof(ind_slip, 1), P.Adof(ind_slip, 3), 'ko', 'DisplayName', 'slip points');
-ylabel('Displacement');
-xlabel('Frequency $\omega$');
+ylabel('Amplitude');
+xlabel('Frequency $\Omega$');
 legend show;
 yyaxis right
 stem(P.Adof(:, 1), P.k_cont', 'DisplayName', 'Number of iteration'), hold on;

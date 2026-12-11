@@ -4,9 +4,9 @@ clc
 % close all
 eps = [];
 h = 10^(-7);
-order = 1;
+order = 2;
 h_con = [];
-N = 2^8;
+N = 2^10;
 H = 1;
 dt = 2 * pi / N;
 t = (0:(N-1)) * 2 * pi / N;
@@ -38,25 +38,27 @@ t = t';
 % xt = 3 * sin(t); % slip to stick
 
 % gap to stick
-xn = - 4 * sin(sin(t)) + 1; % separation to stick
-xt = 2 * exp(cos(t + 1)) - 3; % separation to stick
+% xn = - 4 * sin(sin(t)) + 1; % separation to stick
+% xt = 2 * exp(cos(t + 1)) - 3; % separation to stick
 % simple x
 % xn = - 10 * cos(t) + 3; % separation to stick
 % xt = - sin(t); % separation to stick
-% xn = - 1 * cos(t) + 0.5; % separation to stick % (kt = 1, kn = 500, mu = 0.8)
-% xt = 2 * cos(t); % separation to stick
+xn = - 1 * cos(t) + 0.5; % separation to stick % (kt = 1, kn = 500, mu = 0.8)
+xt = 2 * cos(t); % separation to stick
+% xn = - 1 * cos(t) + 0.5; % separation to stick % (kt = 1, kn = 5, mu = 0.8)
+% xt = 1 * cos(t); % separation to stick
 x = [xt, xn];
 
 
 
 kt = 1;
-kn = 2;
-mu = 0.5;
+kn = 500;
+mu = 0.8;
 w =  -2.5;
 xn0 = 0; % normal pre-displacement
 
 nloop = 2;
-N_ = 16;
+N_ = 16; t_ = (0:(N_-1)) * 2 * pi / N_;
 [E, EH] = fft_matrices(N, H); [E_, EH_] = fft_matrices(N_, H);
 X = EH * x;
 xpr = E * X; xpr_ = E_ * X;
@@ -91,6 +93,7 @@ function dX = dXinFourier(X, H)
 
 end
 
+%%
 figure; % displacement & forces
 yyaxis left
 plot(t, x(:, 1), 'LineWidth', 2, 'DisplayName', '$x_t$'), hold on;
@@ -134,6 +137,60 @@ xticks([0:pi/2:2*pi]);
 xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$'})
 set(gca,'TickLabelInterpreter','latex');
 xlim([0, 7]);
+
+figure; % displacement
+plot(t, x(:, 1), 'LineWidth', 2, 'DisplayName', '$x_t$', 'LineStyle', '-', 'Color', 'k'), hold on;
+plot(t, x(:, 2), 'LineWidth', 2, 'DisplayName', '$x_n$', 'LineStyle', '-', 'Color', 'r'), hold on;
+yline(0, 'k-', 'LineWidth', 1);
+plot(acos(0.3), 0, 'Marker', 'o', 'Color', 'k', 'MarkerFaceColor', 'k', 'LineStyle', 'none'), hold on;
+plot(acos(0.3), -sin(acos(0.3)), 'Marker', 'o', 'Color', 'b', 'MarkerFaceColor', 'b', 'LineStyle', 'none'), hold on;
+plot(t_, xpr_(:, 1), 'Marker', 'o', 'Color', 'k', 'MarkerFaceColor', 'k', 'LineStyle', 'none'), hold on;
+plot(t_, xpr_(:, 2), 'Marker', 'o', 'Color', 'r', 'MarkerFaceColor', 'r', 'LineStyle', 'none'), hold on;
+ylabel('Displacements')
+grid on;
+legend show
+title('Displacement');
+xticks([0:pi/2:2*pi]);
+xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$'})
+set(gca,'TickLabelInterpreter','latex');
+xlim([0, 7]);
+
+figure; % displacement
+N_ = 16; t_ = (0:(N_-1)) * 2 * pi / N_;
+[E_, EH_] = fft_matrices(N_, H);
+X = EH * x;
+xpr_ = E_ * X;
+yyaxis right
+plot(t, x(:, 1), 'LineWidth', 2, 'DisplayName', '$x_t$', 'LineStyle', '-', 'Color', 'b'), hold on;
+plot(acos(0.3), -sin(acos(0.3)), 'Marker', 'o', 'Color', 'k', 'MarkerFaceColor', 'k', 'LineStyle', 'none'), hold on;
+plot(t_, xpr_(:, 1), 'Marker', 'o', 'Color', 'b', 'MarkerFaceColor', 'b', 'LineStyle', 'none'), hold on;
+xlim([0.75,1.7]);
+yticklabels([]);
+yticks([]);
+ylim([-1.1,-0.65]);
+ax = gca;
+ax.YColor = 'k';
+plot([t_(3), t_(3)], [xpr_((3), 1), -10], 'k-', 'LineWidth', 0.5);
+yyaxis left
+plot(t, x(:, 2), 'LineWidth', 2, 'DisplayName', '$x_n$', 'LineStyle', '-', 'Color', 'r'), hold on;
+yline(0, 'k-', 'LineWidth', 1);
+plot(acos(0.3), 0, 'Marker', 'o', 'Color', 'k', 'MarkerFaceColor', 'k', 'LineStyle', 'none'), hold on;
+plot(t_, xpr_(:, 2), 'Marker', 'o', 'Color', 'r', 'MarkerFaceColor', 'r', 'LineStyle', 'none'), hold on;
+plot([t_(4), t_(4)], [xpr_((4), 2), -10], 'k-', 'LineWidth', 0.5);
+plot([t_(5), t_(5)], [xpr_((5), 2), -10], 'k-', 'LineWidth', 0.5);
+plot([acos(0.3), acos(0.3)], [0, -10], 'k--', 'LineWidth', 0.5);
+ylabel('$x_{t}$, $x_{n}$')
+yticks([0]);
+yticklabels(['0']);
+ylim([-8,4]);
+ax = gca;
+ax.YColor = 'k';
+grid off;
+% legend show
+% title('Displacement');
+xticks([t_(3:4), acos(0.3), t_(5)]);
+xticklabels({'$t_{j-1}$','$t_{j}$','$t^{*}$','$t_{j+1}$'})
+set(gca,'TickLabelInterpreter','latex');
 
 %% calculate G(X+h)
 % a(:, 1) = Mft(1, 1, end - N + 1:end);
@@ -180,7 +237,111 @@ set(0, 'DefaultAxesTickLabelInterpreter', 'latex')
 set(0, 'DefaultAxesFontSize',16)
 set(0, 'DefaultFigurePosition', [500, 500, 600, 450]);
 set(0, 'DefaultFigureColor', 'w');
+%% w in discrete slip to stick 3.1
+figure; % ('Units','centimeters','Position',[2, 2, 6, 4.5]);
+% plot(T, wp, 'k--', 'LineWidth', 2, 'DisplayName', '$w^+$'), hold on;
+plot(T, wm, 'r--', 'LineWidth', 2, 'DisplayName', '$w^-$'), hold on;
+plot(T(1:11470), wt(1:11470), 'b-', 'LineWidth', 2, 'DisplayName', '$w$'), hold on;
+N_ = 40; T_ = (0:(N_-1)) * 2 * pi / N_;
+[E_, EH_] = fft_matrices(N_, H);
+X = EH * x;
+xpr_ = E_ * X;
+wm_ = xpr_(:, 1) - mu * kn / kt * max(xpr_(:, 2), 0);
+[Ft_, wt_, ~, ~] = gf_2dofs(xpr_, kn, xn0, mu, kt, w, nloop);
+plot(T_(15:N_), wt_(15:N_), 'b-', 'LineWidth', 2, 'DisplayName', '$w$','Marker','o','MarkerFaceColor','b'), hold on;
+plot(T_(1:14), wm_(1:14), 'Color', 'b', 'LineStyle','none','Marker','o','MarkerFaceColor','b'), hold on;
+plot(T_(16:N_), wm_(16:N_), 'Color', 'r', 'LineStyle','none','Marker','o','MarkerFaceColor','r'), hold on;
+t = pi - atan(1.2);
+w_ = 3 * sin(t) - 2.5*cos(t) - 3;
+% plot(t, w_, 'ko', 'MarkerFaceColor','k');
+stem(t, w_, 'ko--', 'MarkerFaceColor','k');
+grid off;
+% legend show;
+xlim([2.005       2.5378]);
+ylim([0.77885      0.94229]);
+% xlabel('Time');
+ylabel('$w$');
+% xticks([0:pi/2:4*pi]);
+% xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$',...
+%     '$\frac{5\pi}{2}$','$3\pi$','$\frac{7\pi}{2}$','$4\pi$'})
+% set(gca,'TickLabelInterpreter','latex');
+% xticklabels([]);
+yticklabels([]);
+% xticks([]);
+yticks([]);
+xticks([T_(14:15), t, T_(16:17)]);
+xticklabels({'$t_{j-1}$','$t_{j}$','$t^{*}$','$t_{j+1}$','$t_{j+2}$'})
+%%% Draw each trapezoid
+for i = 13:17
 
+    X = [T_(i), T_(i)];
+    Y = [0, wt_(i)];
+
+    plot(X, Y, 'k-', 'LineWidth', 0.5);
+    % fill(X, Y, 'b', ...
+    %     'FaceAlpha', 0.05, ...
+    %     'EdgeColor', 'b');
+
+end
+plot(T_(15), wt_(15),'bo', 'MarkerSize',12, 'LineWidth', 2);
+%% w in discrete slip to stick 3.0
+T = t; xplot = x;
+for i = 1:nloop - 1
+    Tend = T(end);
+    T = [T; t + Tend + dt];
+
+    xplot = [xplot; x];
+end
+wp = xplot(:, 1) + mu * kn / kt * max(xplot(:, 2), 0);
+wm = xplot(:, 1) - mu * kn / kt * max(xplot(:, 2), 0);
+w_max = min(wp);
+w_min = max(wm);
+figure; % ('Units','centimeters','Position',[2, 2, 6, 4.5]);
+% plot(T, wp, 'k--', 'LineWidth', 2, 'DisplayName', '$w^+$'), hold on;
+plot(T, wm, 'r--', 'LineWidth', 2, 'DisplayName', '$w^-$'), hold on;
+plot(T(1:11265), wt(1:11265), 'b-', 'LineWidth', 2, 'DisplayName', '$w$'), hold on;
+N_ = 32; T_ = (0:(N_-1)) * 2 * pi / N_;
+[E_, EH_] = fft_matrices(N_, H);
+X = EH * x;
+xpr_ = E_ * X;
+wm_ = xpr_(:, 1) - mu * kn / kt * max(xpr_(:, 2), 0);
+[Ft_, wt_, ~, ~] = gf_2dofs(xpr_, kn, xn0, mu, kt, w, nloop);
+plot(T_(12:N_), wt_(12:N_), 'b-', 'LineWidth', 2, 'DisplayName', '$w$','Marker','o','MarkerFaceColor','b'), hold on;
+plot(T_(1:13), wm_(1:13), 'Color', 'b', 'LineStyle','none','Marker','o','MarkerFaceColor','b'), hold on;
+plot(T_(14:N_), wm_(14:N_), 'Color', 'r', 'LineStyle','none','Marker','o','MarkerFaceColor','r'), hold on;
+t = pi - atan(1.2);
+w_ = 3 * sin(t) - 2.5*cos(t) - 3;
+% plot(t, w_, 'ko', 'MarkerFaceColor','k');
+stem(t, w_, 'ko--', 'MarkerFaceColor','k');
+grid off;
+% legend show;
+xlim([0, 4*pi]);
+% xlabel('Time');
+ylabel('$w$');
+% xticks([0:pi/2:4*pi]);
+% xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$',...
+%     '$\frac{5\pi}{2}$','$3\pi$','$\frac{7\pi}{2}$','$4\pi$'})
+% set(gca,'TickLabelInterpreter','latex');
+% xticklabels([]);
+yticklabels([]);
+% xticks([]);
+yticks([]);
+xticks([T_(11:12), t, T_(13:14)]);
+xticklabels({'$t_{j-1}$','$t_{j}$','$t^{*}$','$t_{j+1}$','$t_{j+2}$'})
+% Draw each trapezoid
+for i = 1:N_
+
+    X = [T_(i), T_(i)];
+    Y = [0, wt_(i)];
+
+    plot(X, Y, 'k-', 'LineWidth', 0.5);
+    % fill(X, Y, 'b', ...
+    %     'FaceAlpha', 0.05, ...
+    %     'EdgeColor', 'b');
+
+end
+
+%%
 T = t; xplot = x;
 for i = 1:nloop - 1
     Tend = T(end);
@@ -212,23 +373,26 @@ title('contact condition');
 ylim([-1.2, 1.2]);
 
 figure; % friction forces
-plot(t, Ft(end-N+1:end, 1), 'LineWidth', 2), hold on;
-plot(t, mu * Ft(end-N+1:end,2), 'k-', 'LineWidth', 2), hold on;
-plot(t, - mu * Ft(end-N+1:end,2), 'k-', 'LineWidth', 2), hold on;
-legend("T", "mu*Fn", "-mu*Fn");
+plot(t, mu * Ft(end-N+1:end,2), 'k--', 'LineWidth', 2), hold on;
+plot(t, - mu * Ft(end-N+1:end,2), 'r--', 'LineWidth', 2), hold on;
+plot(t, Ft(end-N+1:end, 1), 'b-', 'LineWidth', 2), hold on;
+legend("$\mu f_n$", "$-\mu f_n$", "$f_t$");
 % ylim(1.2 * [min(-mu * Ft(:,2)), max(mu * Ft(:,2))]);
 % xlim(T([end-N+1,end]));
-title('friction forces');
+% title('friction forces');
 grid on;
 xticks([0:pi/2:2*pi]);
-xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$'})
+xticklabels({'$0$','$\pi /2$','$\pi$','$3\pi /2$','$2\pi$'})
 set(gca,'TickLabelInterpreter','latex');
-
+xlim([0, 6.5]);
+xlabel('$\Omega t$');
 
 
 figure; % hysteresis cycle
-plot(xplot(:, 1), Ft(:, 1), 'LineWidth', 2);
-title('hysteresis cycle');
+plot(xplot(:, 1), Ft(:, 1), 'b-', 'LineWidth', 2);
+% title('hysteresis cycle');
+xlabel('$x_t$');
+ylabel('$f_t$');
 grid on;
 
 
@@ -262,24 +426,24 @@ xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$',...
     '$\frac{5\pi}{2}$','$3\pi$','$\frac{7\pi}{2}$','$4\pi$'})
 set(gca,'TickLabelInterpreter','latex');
 
-
-figure; % ('Units','centimeters','Position',[2, 2, 6, 4.5]);
-plot(T, wp, 'k--', 'LineWidth', 2, 'DisplayName', '$w^+$'), hold on;
-plot(T, wm, 'r--', 'LineWidth', 2, 'DisplayName', '$w^-$'), hold on;
-T_ = (0:(2 * N_-1)) * 2 * pi / N_;
-plot(T_, wt_, 'b-', 'LineWidth', 2, 'DisplayName', '$w$'), hold on;
+figure; % w changes in last cycle
+plot(t, wp(end-N+1:end, 1), 'k--', 'LineWidth', 2, 'DisplayName', '$w^+$'), hold on;
+plot(t, wm(end-N+1:end, 1), 'r--', 'LineWidth', 2, 'DisplayName', '$w^-$'), hold on;
+plot(t, wt(end-N+1:end, 1), 'b-', 'LineWidth', 2, 'DisplayName', '$w$'), hold on;
 grid on;
 legend show;
-xlim([0, 4*pi]);
-xlabel('Time');
-ylabel('Displacement');
-xticks([0:pi/2:4*pi]);
-xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$',...
-    '$\frac{5\pi}{2}$','$3\pi$','$\frac{7\pi}{2}$','$4\pi$'})
+% ylim(1.2 * [min(-mu * Ft(:,2)), max(mu * Ft(:,2))]);
+% xlim(T([end-N+1,end]));
+% title('friction forces');
+grid on;
+xticks([0:pi/2:2*pi]);
+% xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$'})
+xticklabels({'$0$','$\pi /2$','$\pi$','$3\pi /2$','$2\pi$'})
 set(gca,'TickLabelInterpreter','latex');
+xlim([0, 6.5]);
+xlabel('$\Omega t$');
 
-
-
+%%
 figure;
 tiledlayout(2,1,'TileSpacing','compact','Padding','compact')
 
@@ -389,21 +553,21 @@ end
 %% compare 4 Jacobians in time, analytical, wrong and corrected Numerical, N = 2^15, h = 1e-3
 clear
 J_AN = load('P_gap_to_stick_Analytical_and_Numerical.mat');
-J_F  = load('P_gap_to_stick_Fixed_Numerical.mat');
-J_CF = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
+J_OR  = load('P_gap_to_stick_Fixed_Numerical.mat');
+J_CR = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
 
 JNLt_N = J_AN.P.JNLt_N;
 JNLt_A = J_AN.P.JNLt_A;
-JNLt_F = J_F.P.JNLt_N;
-JNLt_C = J_CF.P.JNLt_N;
+JNLt_F = J_OR.P.JNLt_N;
+JNLt_C = J_CR.P.JNLt_N;
 
-N = J_F.P.N;
-H = J_F.P.H;
+N = J_OR.P.N;
+H = J_OR.P.H;
 t = (0:(N-1)) * 2 * pi / N;
 t = t';
 
-N_ = J_CF.P.N;
-H_ = J_CF.P.H;
+N_ = J_CR.P.N;
+H_ = J_CR.P.H;
 t_ = (0:(N_-1)) * 2 * pi / N_;
 t_ = t_';
 
@@ -539,19 +703,19 @@ end
 %% compare Jacobians in time, analytical, wrong and fine wrong Jacobian
 clear
 J_AN = load('P_gap_to_stick_Analytical_and_Numerical.mat');
-J_F  = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
+J_OR  = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
 
 
 JNLt_N = J_AN.P.JNLt_N;
 JNLt_A = J_AN.P.JNLt_A;
-JNLt_F = J_F.P.JNLt_N;
+JNLt_F = J_OR.P.JNLt_N;
 N = J_AN.P.N;
 H = J_AN.P.H;
 t = (0:(N-1)) * 2 * pi / N;
 t = t';
 
-N_ = J_F.P.N;
-H_ = J_F.P.H;
+N_ = J_OR.P.N;
+H_ = J_OR.P.H;
 t_ = (0:(N_-1)) * 2 * pi / N_;
 t_ = t_';
 
@@ -656,6 +820,63 @@ for i = 1:3
     % exportgraphics(gcf, pintname,'ContentType','vector');
 
 end
+%% compare 3 Jacobians in time, wrong and corrected Numerical, N = 2^15, h = 1e-3
+clear
+J_OR  = load('P_gap_to_stick_kn=5_N=256_h=1e-7.mat');
+J_CC = load('P_gap_to_stick_kn=5_N=256_h=1e-7_Corrected.mat');
+J_CZ = load('P_gap_to_stick_kn=5_N=32768_h=1e-3.mat');
+
+JNLt_OR = J_OR.P.JNLt_N;
+JNLt_CC = J_CC.P.JNLt_N;
+JNLt_CZ = J_CZ.P.JNLt_N;
+
+
+N = J_OR.P.N;
+H = J_OR.P.H;
+t = (0:(N-1)) * 2 * pi / N;
+t = t';
+
+N_ = J_CZ.P.N;
+H_ = J_CZ.P.H;
+t_ = (0:(N_-1)) * 2 * pi / N_;
+t_ = t_';
+
+dTdxt_time_OR = JNLt_OR(1:N, 1:2*H+1);   dNdxt_time_OR = JNLt_OR(N + 1:end, 1:2*H+1);
+dTdxn_time_OR = JNLt_OR(1:N, 2*H+2:end); dNdxn_time_OR = JNLt_OR(N + 1:end, 2*H+2:end);
+
+dTdxt_time_CC = JNLt_CC(1:N, 1:2*H+1);   dNdxt_time_CC = JNLt_CC(N + 1:end, 1:2*H+1);
+dTdxn_time_CC = JNLt_CC(1:N, 2*H+2:end); dNdxn_time_CC = JNLt_CC(N + 1:end, 2*H+2:end);
+
+dTdxt_time_CZ = JNLt_CZ(1:N_, 1:2*H_+1);   dNdxt_time_CZ = JNLt_CZ(N_ + 1:end, 1:2*H_+1);
+dTdxn_time_CZ = JNLt_CZ(1:N_, 2*H_+2:end); dNdxn_time_CZ = JNLt_CZ(N_ + 1:end, 2*H_+2:end);
+
+
+for i = 1:3
+    fig = figure; %('PaperOrientation','landscape','PaperUnits','centimeters','PaperPosition', 100 * [0 0 29.7 21], 'PaperSize',[29.7 21] * 100);
+    plot(t,  dTdxn_time_OR(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t_, dTdxn_time_CZ(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
+    plot(t,  dTdxn_time_CC(:, i),'r--', 'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    legend show;
+    if i == 1
+        titlename = 'c}^0}$';
+    elseif mod(i, 2) == 0
+        titlename = 'c}^' + string(floor(i/2)) + '}$';
+    else
+        titlename = 's}^' + string(floor(i/2)) + '}$';
+    end
+    % titlename = 'N = ' + string(N) + ', H = ' + string(H) + ', ' + string(titlename);
+    % titlename = '$\frac{\partial f_t(t)}{\partial \mathbf{X}_{t' + string(titlename);
+    % title(titlename);
+    xticks([0:pi/2:2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{2}$','$\pi$','$\frac{3\pi}{2}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+
+    xlabel('t');
+    ylabel('$\frac{\partial{\mathbf{f}_{t}}}{\partial{\mathbf{X}_{n,c}^{1}}}$');
+    
+
+end
+
 
 %%
 P.JNLt_N = JNLt_N;
@@ -715,14 +936,35 @@ for k = 1:length(figNames)
 end
 %%
 % Set figure size
-fig = figure(1);
-% figWidth = 20;
-% figHeight = 0.5 * figWidth;
+fig = figure(501);
+% resonance curves
+figWidth = 20;
+figHeight = 0.5 * figWidth;
+
+
 % figWidth = 8;
 % figHeight = 6.5;
-% Jacobian
-figWidth = 25;
-figHeight = 0.6 * figWidth;
+
+% Jacobian in ASME
+% figWidth = 28;
+% figHeight = 0.6 * figWidth;
+
+% Jacobian single in AFT paper
+% figWidth = 25;
+% figHeight = 0.6 * figWidth;
+
+% the change of w and friction cycle
+% figWidth = 12;
+% figHeight = 10;
+
+% AFT improvement in one interval
+% figWidth = 15;
+% figHeight = 12;
+
+% Friction Diagram in ASME paper
+% figWidth = 20;
+% figHeight = 0.6 * figWidth;
+
 dpi = 300;
 outputFile = 'figure1.png';
 set(fig, 'Units', 'centimeters');
@@ -738,3 +980,26 @@ set(fig, 'Color', 'white');
 exportgraphics(fig, outputFile, ...
     'Resolution', dpi, ...
     'BackgroundColor', 'white');
+
+%%
+xlabel('$\Omega t$')
+xticks([0:pi:4*pi]);
+% xticklabels({'$0$','$\pi /2$','$\pi$','$3\pi /2$','$2\pi$',...
+%              '$5\pi /2$','$3\pi$','$7\pi /2$','$4\pi$'})
+xticklabels({'$0$','$\pi$','$2\pi$',...
+             '$3\pi$','$4\pi$'})
+
+xticks([0:pi/2:2*pi]);
+xticklabels({'$0$','$\pi /2$','$\pi$',...
+             '$3\pi /2$','$2\pi$'})
+
+%%
+figure(2)
+for i = 1:4
+    subplot(2,2,i);
+    xlim([0, 6.5]);
+    xlabel('$\Omega t$')
+    xticks([0:pi/2:2*pi]);
+    xticklabels({'$0$','$\pi /2$','$\pi$',...
+             '$3\pi /2$','$2\pi$'})
+end

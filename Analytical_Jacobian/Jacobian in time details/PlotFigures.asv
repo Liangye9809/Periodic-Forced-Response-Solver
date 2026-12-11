@@ -1,0 +1,342 @@
+%% 1st order forwards sint
+clear
+clc
+h = 0.001;
+for i = 20:20
+    N = 2^i;
+    t = [0:(N-1)]' * (2*pi/N);
+    f_name = 'fi_N_' + string(N) + '_h_' + string(h) + '.mat';
+    load(f_name);
+    fig = figure;
+
+    subplot(2, 3, 1)
+    plot(t, fi(1:N, 1), 'b-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 7), 'r-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    titlename = '$N=2^{' + string(i) + '}$,h=$10^{' + string(-3) + '}$';
+    title(titlename);
+    legend show; grid on;
+    subplot(2, 3, 4)
+    plot(t, fi(1:N, 7) - fi(1:N, 1), 'k-', 'DisplayName', '$f_{t}^{+}-f_{t}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    legend show; grid on;
+
+    subplot(2, 3, 2)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 7), 'ro-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    ylim([-0.003, 0.003]);
+    legend off; grid on;
+    subplot(2, 3, 5)
+    plot(t, fi(1:N, 7) - fi(1:N, 1), 'ko-', 'DisplayName', '$f_{t}^{+}-f_{t}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    legend off; grid on;
+
+    subplot(2, 3, 3)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 7), 'ro-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    ylim([-0.0055, 0.0015]);
+    legend off; grid on;
+    subplot(2, 3, 6)
+    plot(t, fi(1:N, 7) - fi(1:N, 1), 'ko-', 'DisplayName', '$f_{t}^{+}-f_{t}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    legend off; grid on;
+
+    figWidth = 38;
+    figHeight = 21;
+    
+    dpi = 300;
+    outputFile = 'N_' + string(N) + '_h_' + string(h) + '.png';
+    set(fig, 'Units', 'centimeters');
+    pos = get(fig, 'Position');
+    set(fig, 'Position', [pos(1), pos(2), figWidth, figHeight]);
+    
+    % Set background color
+    set(fig, 'Color', 'white');
+    
+    % Export PNG
+    
+    
+    exportgraphics(fig, outputFile, ...
+        'Resolution', dpi, ...
+        'BackgroundColor', 'white');
+
+end
+
+% forces
+figure
+plot(t, fi(1:N, ))
+%% order 2
+clear
+clc
+h = 0.001;
+for i = 15:15
+    N = 2^i;
+    t = [0:(N-1)]' * (2*pi/N);
+    f_name = 'fi_N_' + string(N) + '_h_' + string(h) + '_order2.mat';
+    load(f_name);
+    fig = figure;
+
+    subplot(2, 3, 1)
+    plot(t, fi(1:N, 1), 'b-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 12), 'r-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    plot(t, fi(1:N, 13), 'k-', 'DisplayName', '$f_{t}^{-}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    titlename = '$N=2^{' + string(i) + '}$,h=$10^{' + string(-3) + '}$';
+    title(titlename);
+    legend show; grid on;
+    subplot(2, 3, 4)
+    plot(t, fi(1:N, 12) - fi(1:N, 13), 'k-', 'DisplayName', '$f_{t}^{+}-f_{t}^{-}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    legend show; grid on;
+
+    subplot(2, 3, 2)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 12), 'ro-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    plot(t, fi(1:N, 13), 'ko-', 'DisplayName', '$f_{t}^{-}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    ylim([-0.003, 0.003]);
+    legend off; grid on;
+    subplot(2, 3, 5)
+    plot(t, fi(1:N, 12) - fi(1:N, 13), 'ko-', 'DisplayName', '$f_{t}^{+}-f_{t}^{-}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    legend off; grid on;
+
+    subplot(2, 3, 3)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 12), 'ro-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    plot(t, fi(1:N, 13), 'ko-', 'DisplayName', '$f_{t}^{-}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    ylim([-0.0055, 0.0015]);
+    legend off; grid on;
+    subplot(2, 3, 6)
+    plot(t, fi(1:N, 12) - fi(1:N, 13), 'ko-', 'DisplayName', '$f_{t}^{+}-f_{t}^{-}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    legend off; grid on;
+
+    figWidth = 38;
+    figHeight = 21;
+    
+    dpi = 300;
+    outputFile = 'N_' + string(N) + '_h_' + string(h) + '.png';
+    set(fig, 'Units', 'centimeters');
+    pos = get(fig, 'Position');
+    set(fig, 'Position', [pos(1), pos(2), figWidth, figHeight]);
+    
+    % Set background color
+    set(fig, 'Color', 'white');
+    
+    % Export PNG
+    
+    
+    exportgraphics(fig, outputFile, ...
+        'Resolution', dpi, ...
+        'BackgroundColor', 'white');
+
+end
+
+%% 1st order backwards
+clear
+clc
+h = 0.001;
+for i = 15:15
+    N = 2^i;
+    t = [0:(N-1)]' * (2*pi/N);
+    f_name = 'fi_N_' + string(N) + '_h_' + string(h) + '_.mat';
+    load(f_name);
+    fig = figure;
+
+    subplot(2, 3, 1)
+    plot(t, fi(1:N, 1), 'b-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 7), 'k-', 'DisplayName', '$f_{t}^{-}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    titlename = '$N=2^{' + string(i) + '}$,h=$10^{' + string(-3) + '}$';
+    title(titlename);
+    legend show; grid on;
+    subplot(2, 3, 4)
+    plot(t, fi(1:N, 1) - fi(1:N, 7), 'k-', 'DisplayName', '$f_{t}-f_{t}^{-}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    legend show; grid on;
+
+    subplot(2, 3, 2)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 7), 'ko-', 'DisplayName', '$f_{t}^{-}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    ylim([-0.003, 0.003]);
+    legend off; grid on;
+    subplot(2, 3, 5)
+    plot(t, fi(1:N, 1) - fi(1:N, 7), 'ko-', 'DisplayName', '$f_{t}-f_{t}^{-}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    legend off; grid on;
+
+    subplot(2, 3, 3)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 7), 'ko-', 'DisplayName', '$f_{t}^{-}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    ylim([-0.004, 0.004]);
+    legend off; grid on;
+    subplot(2, 3, 6)
+    plot(t, fi(1:N, 1) - fi(1:N, 7), 'ko-', 'DisplayName', '$f_{t}-f_{t}^{-}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    legend off; grid on;
+
+    figWidth = 38;
+    figHeight = 21;
+    
+    dpi = 300;
+    outputFile = 'N_' + string(N) + '_h_' + string(h) + '.png';
+    set(fig, 'Units', 'centimeters');
+    pos = get(fig, 'Position');
+    set(fig, 'Position', [pos(1), pos(2), figWidth, figHeight]);
+    
+    % Set background color
+    set(fig, 'Color', 'white');
+    
+    % Export PNG
+    
+    
+    exportgraphics(fig, outputFile, ...
+        'Resolution', dpi, ...
+        'BackgroundColor', 'white');
+
+end
+
+
+%% 1st order forwards cost
+clear
+clc
+h = 0.001;
+for i = 10:15
+    N = 2^i;
+    t = [0:(N-1)]' * (2*pi/N);
+    f_name = 'fi_N_' + string(N) + '_h_' + string(h) + '.mat';
+    load(f_name);
+    fig = figure;
+
+    subplot(2, 3, 1)
+    plot(t, fi(1:N, 1), 'b-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 6), 'r-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    titlename = '$N=2^{' + string(i) + '}$,h=$10^{' + string(-3) + '}$';
+    title(titlename);
+    legend show; grid on;
+    subplot(2, 3, 4)
+    plot(t, fi(1:N, 6) - fi(1:N, 1), 'k-', 'DisplayName', '$f_{t}^{+}-f_{t}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([0, 7]);
+    legend show; grid on;
+
+    subplot(2, 3, 2)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 6), 'ro-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    ylim([-0.003, 0.003]);
+    legend off; grid on;
+    subplot(2, 3, 5)
+    plot(t, fi(1:N, 6) - fi(1:N, 1), 'ko-', 'DisplayName', '$f_{t}^{+}-f_{t}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([pi/3 - 0.002, pi/3 + 0.002]);
+    legend off; grid on;
+
+    subplot(2, 3, 3)
+    plot(t, fi(1:N, 1), 'bo-', 'DisplayName', '$f_{t}$', 'LineWidth', 2), hold on;
+    plot(t, fi(1:N, 6), 'ro-', 'DisplayName', '$f_{t}^{+}$', 'LineWidth', 2);
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    ylim([-0.0055, 0.0015]);
+    legend off; grid on;
+    subplot(2, 3, 6)
+    plot(t, fi(1:N, 6) - fi(1:N, 1), 'ko-', 'DisplayName', '$f_{t}^{+}-f_{t}$', 'LineWidth', 2), hold on;
+    xticks([0, pi/3, 5*pi/3, 2*pi]);
+    xticklabels({'$0$','$\frac{\pi}{3}$','$\frac{5\pi}{3}$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlim([5*pi/3 - 0.004, 5*pi/3 + 0.003]);
+    legend off; grid on;
+
+    figWidth = 38;
+    figHeight = 21;
+    
+    dpi = 300;
+    outputFile = 'N_' + string(N) + '_h_' + string(h) + '.png';
+    set(fig, 'Units', 'centimeters');
+    pos = get(fig, 'Position');
+    set(fig, 'Position', [pos(1), pos(2), figWidth, figHeight]);
+    
+    % Set background color
+    set(fig, 'Color', 'white');
+    
+    % Export PNG
+    
+    
+    exportgraphics(fig, outputFile, ...
+        'Resolution', dpi, ...
+        'BackgroundColor', 'white');
+
+end
