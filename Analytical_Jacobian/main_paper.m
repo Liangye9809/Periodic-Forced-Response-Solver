@@ -3,10 +3,10 @@ clear
 clc
 % close all
 eps = [];
-h = 10^(-7);
+h = 10^(-3);
 order = 2;
 h_con = [];
-N = 2^10;
+N = 2^15;
 H = 1;
 dt = 2 * pi / N;
 t = (0:(N-1)) * 2 * pi / N;
@@ -43,7 +43,7 @@ t = t';
 % simple x
 % xn = - 10 * cos(t) + 3; % separation to stick
 % xt = - sin(t); % separation to stick
-xn = - 1 * cos(t) + 0.5; % separation to stick % (kt = 1, kn = 500, mu = 0.8)
+xn = - 1 * cos(t) + 0.5; % separation to stick % (kt = 1, kn = 500 or 8, mu = 0.8)
 xt = 2 * cos(t); % separation to stick
 % xn = - 1 * cos(t) + 0.5; % separation to stick % (kt = 1, kn = 5, mu = 0.8)
 % xt = 1 * cos(t); % separation to stick
@@ -52,9 +52,9 @@ x = [xt, xn];
 
 
 kt = 1;
-kn = 500;
+kn = 8;
 mu = 0.8;
-w =  -2.5;
+w =  0;
 xn0 = 0; % normal pre-displacement
 
 nloop = 2;
@@ -77,7 +77,7 @@ toc;
         % eps_a = norm(JNL_A - JNL_A_2) / norm(JNL_A_2);
 
 tic;
-        [JNL_N, JNLt_N] = HBMJACOB_numerical_gf_2dofs_2(X, kn, xn0, mu, kt, w, H, N, nloop, h, order);
+        [JNL_N, JNLt_Standard_NormalN] = HBMJACOB_numerical_gf_2dofs_2(X, kn, xn0, mu, kt, w, H, N, nloop, h, order);
         % eps_n = norm(JNL_N - JNL_N_2) / norm(JNL_N_2);
 toc;
 
@@ -496,8 +496,8 @@ exportgraphics(figure(1), 'Friction_Diagram.png', ...
     'BackgroundColor', 'white');
 
 %%
-dTdxt_time_NUM = JNLt_N(1:N, 1:2*H+1);
-dTdxn_time_NUM = JNLt_N(1:N, 2*H+2:end);
+dTdxt_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 1:2*H+1);
+dTdxn_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 2*H+2:end);
 
 dTdxt_time_AN = JNLt_A(1:N, 1:2*H+1);
 dTdxn_time_AN = JNLt_A(1:N, 2*H+2:end);
@@ -513,7 +513,7 @@ for i = 1:3
     % set(fig,'PaperPosition',[0 0 29.7 21]);
     
     subplot(2,2,1)
-    plot(t, dTdxt_time_NUM(:, i), 'LineWidth', 2), hold on
+    plot(t, dTdxt_time__Standard_NormalN(:, i), 'LineWidth', 2), hold on
     grid on
     plot(t, dTdxt_time_AN(:, i), 'LineWidth', 2)
     legend('dTdxt Nu', 'dTdxt An');
@@ -527,12 +527,12 @@ for i = 1:3
     title(titlename);
 
     subplot(2,2,3)
-    plot(t, dTdxt_time_NUM(:, i) - dTdxt_time_AN(:, i), 'LineWidth', 2), hold on
+    plot(t, dTdxt_time__Standard_NormalN(:, i) - dTdxt_time_AN(:, i), 'LineWidth', 2), hold on
     legend('difference');
     grid on
 
     subplot(2,2,2)
-    plot(t, dTdxn_time_NUM(:, i), 'LineWidth', 2), hold on
+    plot(t, dTdxn_time__Standard_NormalN(:, i), 'LineWidth', 2), hold on
     grid on
     plot(t, dTdxn_time_AN(:, i), 'LineWidth', 2)
     legend('dTdxn Nu', 'dTdxn An');
@@ -540,7 +540,7 @@ for i = 1:3
     title(titlename);
 
     subplot(2,2,4)
-    plot(t, dTdxn_time_NUM(:, i) - dTdxn_time_AN(:, i), 'LineWidth', 2), hold on
+    plot(t, dTdxn_time__Standard_NormalN(:, i) - dTdxn_time_AN(:, i), 'LineWidth', 2), hold on
     legend('difference');
     grid on
 
@@ -549,39 +549,102 @@ for i = 1:3
     % exportgraphics(gcf, pintname,'ContentType','vector');
 
 end
-
-%% compare 4 Jacobians in time, analytical, wrong and corrected Numerical, N = 2^15, h = 1e-3
+%% compare Jacobian in time, kn = 8, ASME paper
 clear
-J_AN = load('P_gap_to_stick_Analytical_and_Numerical.mat');
-J_OR  = load('P_gap_to_stick_Fixed_Numerical.mat');
-J_CR = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
+J_AN = load('P_gap_to_stick_kn=8_N=64_h=1e-7_Standard.mat');
+J_Corrected_NormalN  = load('P_gap_to_stick_kn=8_N=64_h=1e-7_Corrected.mat');
+J_Standard_LargeN = load('P_gap_to_stick_kn=8_N=32768_h=1e-3_Standard.mat');
 
-JNLt_N = J_AN.P.JNLt_N;
+
+JNLt_Standard_NormalN = J_AN.P.JNLt_N;
 JNLt_A = J_AN.P.JNLt_A;
-JNLt_F = J_OR.P.JNLt_N;
-JNLt_C = J_CR.P.JNLt_N;
+JNLt_Corrected_NormalN = J_Corrected_NormalN.P.JNLt_N;
+JNLt_Standard_LargeN = J_Standard_LargeN.P.JNLt_N;
 
-N = J_OR.P.N;
-H = J_OR.P.H;
+N = J_Corrected_NormalN.P.N;
+H = J_Corrected_NormalN.P.H;
 t = (0:(N-1)) * 2 * pi / N;
 t = t';
 
-N_ = J_CR.P.N;
-H_ = J_CR.P.H;
+N_ = J_Standard_LargeN.P.N;
+H_ = J_Standard_LargeN.P.H;
 t_ = (0:(N_-1)) * 2 * pi / N_;
 t_ = t_';
 
-dTdxt_time_NUM = JNLt_N(1:N, 1:2*H+1);   dNdxt_time_NUM = JNLt_N(N + 1:end, 1:2*H+1);
-dTdxn_time_NUM = JNLt_N(1:N, 2*H+2:end); dNdxn_time_NUM = JNLt_N(N + 1:end, 2*H+2:end);
+dTdxt_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 1:2*H+1);   dNdxt_time__Standard_NormalN = JNLt_Standard_NormalN(N + 1:end, 1:2*H+1);
+dTdxn_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 2*H+2:end); dNdxn_time__Standard_NormalN = JNLt_Standard_NormalN(N + 1:end, 2*H+2:end);
 
 dTdxt_time_AN = JNLt_A(1:N, 1:2*H+1);   dNdxt_time_AN = JNLt_A(N + 1:end, 1:2*H+1);
 dTdxn_time_AN = JNLt_A(1:N, 2*H+2:end); dNdxn_time_AN = JNLt_A(N + 1:end, 2*H+2:end);
 
-dTdxt_time_F = JNLt_F(1:N, 1:2*H+1);   dNdxt_time_F = JNLt_F(N + 1:end, 1:2*H+1);
-dTdxn_time_F = JNLt_F(1:N, 2*H+2:end); dNdxn_time_F = JNLt_F(N + 1:end, 2*H+2:end);
+dTdxt_time_Corrected_NormalN = JNLt_Corrected_NormalN(1:N, 1:2*H+1);   dNdxt_time_Corrected_NormalN = JNLt_Corrected_NormalN(N + 1:end, 1:2*H+1);
+dTdxn_time_Corrected_NormalN = JNLt_Corrected_NormalN(1:N, 2*H+2:end); dNdxn_time_Corrected_NormalN = JNLt_Corrected_NormalN(N + 1:end, 2*H+2:end);
 
-dTdxt_time_CF = JNLt_C(1:N_, 1:2*H_+1);   dNdxt_time_CF = JNLt_C(N_ + 1:end, 1:2*H_+1);
-dTdxn_time_CF = JNLt_C(1:N_, 2*H_+2:end); dNdxn_time_CF = JNLt_C(N_ + 1:end, 2*H_+2:end);
+dTdxt_time_Standard_LargeN = JNLt_Standard_LargeN(1:N_, 1:2*H_+1);   dNdxt_time_Standard_LargeN = JNLt_Standard_LargeN(N_ + 1:end, 1:2*H_+1);
+dTdxn_time_Standard_LargeN = JNLt_Standard_LargeN(1:N_, 2*H_+2:end); dNdxn_time_Standard_LargeN = JNLt_Standard_LargeN(N_ + 1:end, 2*H_+2:end);
+
+t_a = [0, pi/3, pi/3, 5*pi/3, 5*pi/3, 2*pi]';
+dTdxn_time_A = [0, 0, -1, -1, 0, 0;...
+                0, 0, -1, -1, 0, 0;...
+                0, 0, -sqrt(3), -sqrt(3), 0, 0]';
+for i = 1:3
+    figure
+    plot(t_a, dTdxn_time_A(:, i), 'k-',  'LineWidth', 2, 'DisplayName', 'Analytical'), hold on, grid on
+    plot(t, dTdxn_time__Standard_NormalN(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Standard FD, $N=64$, $h=10^{-7}$'), hold on, grid on
+    plot(t_, dTdxn_time_Standard_LargeN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Standard FD, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
+    plot(t, dTdxn_time_Corrected_NormalN(:, i), 'Color', [0 0.5 0], 'LineStyle', ':',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=64$, $h=10^{-7}$'), hold on, grid on
+    legend show;
+    if i == 1
+        titlename = 'c}^0}$';
+    elseif mod(i, 2) == 0
+        titlename = 'c}^' + string(floor(i/2)) + '}$';
+    else
+        titlename = 's}^' + string(floor(i/2)) + '}$';
+    end
+    % titlename = 'N = ' + string(N) + ', H = ' + string(H) + ', ' + string(titlename);
+    titlename = '$\frac{\partial f_t(t)}{\partial \mathbf{X}_{n' + string(titlename);
+    ylabel(titlename);
+    xticks([0:pi/2:2*pi]);
+    xticklabels({'$0$','$\pi /2$','$\pi$','$3\pi /2$','$2\pi$'})
+    set(gca,'TickLabelInterpreter','latex');
+    xlabel('$\Omega t$');
+end
+
+
+%% compare 4 Jacobians in time, analytical, wrong and corrected Numerical, N = 2^15, h = 1e-3
+clear
+J_AN = load('P_gap_to_stick_Analytical_and_Numerical.mat');
+J_Corrected_NormalN  = load('P_gap_to_stick_Fixed_Numerical.mat');
+J_Standard_LargeN = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
+
+
+
+JNLt_Standard_NormalN = J_AN.P.JNLt_N;
+JNLt_A = J_AN.P.JNLt_A;
+JNLt_Corrected_NormalN = J_Corrected_NormalN.P.JNLt_N;
+JNLt_Standard = J_Standard_LargeN.P.JNLt_N;
+
+N = J_Corrected_NormalN.P.N;
+H = J_Corrected_NormalN.P.H;
+t = (0:(N-1)) * 2 * pi / N;
+t = t';
+
+N_ = J_Standard_LargeN.P.N;
+H_ = J_Standard_LargeN.P.H;
+t_ = (0:(N_-1)) * 2 * pi / N_;
+t_ = t_';
+
+dTdxt_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 1:2*H+1);   dNdxt_time__Standard_NormalN = JNLt_Standard_NormalN(N + 1:end, 1:2*H+1);
+dTdxn_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 2*H+2:end); dNdxn_time__Standard_NormalN = JNLt_Standard_NormalN(N + 1:end, 2*H+2:end);
+
+dTdxt_time_AN = JNLt_A(1:N, 1:2*H+1);   dNdxt_time_AN = JNLt_A(N + 1:end, 1:2*H+1);
+dTdxn_time_AN = JNLt_A(1:N, 2*H+2:end); dNdxn_time_AN = JNLt_A(N + 1:end, 2*H+2:end);
+
+dTdxt_time_Corrected_NormalN = JNLt_Corrected_NormalN(1:N, 1:2*H+1);   dNdxt_time_Corrected_NormalN = JNLt_Corrected_NormalN(N + 1:end, 1:2*H+1);
+dTdxn_time_Corrected_NormalN = JNLt_Corrected_NormalN(1:N, 2*H+2:end); dNdxn_time_Corrected_NormalN = JNLt_Corrected_NormalN(N + 1:end, 2*H+2:end);
+
+dTdxt_time_Standard_LargeN = JNLt_Standard(1:N_, 1:2*H_+1);   dNdxt_time_Standard_LargeN = JNLt_Standard(N_ + 1:end, 1:2*H_+1);
+dTdxn_time_Standard_LargeN = JNLt_Standard(1:N_, 2*H_+2:end); dNdxn_time_Standard_LargeN = JNLt_Standard(N_ + 1:end, 2*H_+2:end);
 
 for i = 1:3
     fig = figure; %('PaperOrientation','landscape','PaperUnits','centimeters','PaperPosition', 100 * [0 0 29.7 21], 'PaperSize',[29.7 21] * 100);
@@ -594,9 +657,9 @@ for i = 1:3
     
     subplot(2,2,1)
     % plot(t, dTdxt_time_AN(:, i),'k-', 'LineWidth', 2, 'DisplayName', 'Analytical'), hold on, grid on   
-    plot(t_, dTdxt_time_CF(:, i),'k-', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
-    plot(t, dTdxt_time_NUM(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
-    plot(t, dTdxt_time_F(:, i),'r--', 'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t_, dTdxt_time_Standard_LargeN(:, i),'k-', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
+    plot(t, dTdxt_time__Standard_NormalN(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t, dTdxt_time_Corrected_NormalN(:, i),'r--', 'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -615,9 +678,9 @@ for i = 1:3
 
     subplot(2,2,2)
     % plot(t, dTdxn_time_AN(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Analytical'), hold on, grid on
-    plot(t_, dTdxn_time_CF(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
-    plot(t, dTdxn_time_NUM(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
-    plot(t, dTdxn_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t_, dTdxn_time_Standard_LargeN(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
+    plot(t, dTdxn_time__Standard_NormalN(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t, dTdxn_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -635,9 +698,9 @@ for i = 1:3
 
     subplot(2,2,3)
     % plot(t, dNdxt_time_AN(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Analytical'), hold on, grid on
-    plot(t_, dNdxt_time_CF(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
-    plot(t, dNdxt_time_NUM(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
-    plot(t, dNdxt_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t_, dNdxt_time_Standard_LargeN(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
+    plot(t, dNdxt_time__Standard_NormalN(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t, dNdxt_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -655,9 +718,9 @@ for i = 1:3
 
     subplot(2,2,4)
     % plot(t, dNdxn_time_AN(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Analytical'), hold on, grid on
-    plot(t_, dNdxn_time_CF(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
-    plot(t, dNdxn_time_NUM(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
-    plot(t, dNdxn_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t_, dNdxn_time_Standard_LargeN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
+    plot(t, dNdxn_time__Standard_NormalN(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t, dNdxn_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -682,9 +745,9 @@ end
 for i = 1:3
     figure
     % plot(t, dTdxn_time_AN(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Analytical'), hold on, grid on
-    plot(t_, dTdxn_time_CF(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
-    plot(t, dTdxn_time_NUM(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
-    plot(t, dTdxn_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t_, dTdxn_time_Standard_LargeN(:, i),'k-',  'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=2^{15}$, $h=10^{-3}$'), hold on, grid on
+    plot(t, dTdxn_time__Standard_NormalN(:, i),'b-.', 'LineWidth', 2, 'DisplayName', 'Uncorrected, $N=256$, $h=10^{-7}$'), hold on, grid on
+    plot(t, dTdxn_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Corrected, $N=256$, $h=10^{-7}$'), hold on, grid on
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -703,30 +766,30 @@ end
 %% compare Jacobians in time, analytical, wrong and fine wrong Jacobian
 clear
 J_AN = load('P_gap_to_stick_Analytical_and_Numerical.mat');
-J_OR  = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
+J_Corrected_NormalN  = load('P_gap_to_stick_Analytical_and_Numerical_N32768_h1e-3.mat');
 
 
-JNLt_N = J_AN.P.JNLt_N;
+JNLt_Standard_NormalN = J_AN.P.JNLt_N;
 JNLt_A = J_AN.P.JNLt_A;
-JNLt_F = J_OR.P.JNLt_N;
+JNLt_Corrected_NormalN = J_Corrected_NormalN.P.JNLt_N;
 N = J_AN.P.N;
 H = J_AN.P.H;
 t = (0:(N-1)) * 2 * pi / N;
 t = t';
 
-N_ = J_OR.P.N;
-H_ = J_OR.P.H;
+N_ = J_Corrected_NormalN.P.N;
+H_ = J_Corrected_NormalN.P.H;
 t_ = (0:(N_-1)) * 2 * pi / N_;
 t_ = t_';
 
-dTdxt_time_NUM = JNLt_N(1:N, 1:2*H+1);   dNdxt_time_NUM = JNLt_N(N + 1:end, 1:2*H+1);
-dTdxn_time_NUM = JNLt_N(1:N, 2*H+2:end); dNdxn_time_NUM = JNLt_N(N + 1:end, 2*H+2:end);
+dTdxt_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 1:2*H+1);   dNdxt_time__Standard_NormalN = JNLt_Standard_NormalN(N + 1:end, 1:2*H+1);
+dTdxn_time__Standard_NormalN = JNLt_Standard_NormalN(1:N, 2*H+2:end); dNdxn_time__Standard_NormalN = JNLt_Standard_NormalN(N + 1:end, 2*H+2:end);
 
 dTdxt_time_AN = JNLt_A(1:N, 1:2*H+1);   dNdxt_time_AN = JNLt_A(N + 1:end, 1:2*H+1);
 dTdxn_time_AN = JNLt_A(1:N, 2*H+2:end); dNdxn_time_AN = JNLt_A(N + 1:end, 2*H+2:end);
 
-dTdxt_time_F = JNLt_F(1:N_, 1:2*H_+1);   dNdxt_time_F = JNLt_F(N_ + 1:end, 1:2*H_+1);
-dTdxn_time_F = JNLt_F(1:N_, 2*H_+2:end); dNdxn_time_F = JNLt_F(N_ + 1:end, 2*H_+2:end);
+dTdxt_time_Corrected_NormalN = JNLt_Corrected_NormalN(1:N_, 1:2*H_+1);   dNdxt_time_Corrected_NormalN = JNLt_Corrected_NormalN(N_ + 1:end, 1:2*H_+1);
+dTdxn_time_Corrected_NormalN = JNLt_Corrected_NormalN(1:N_, 2*H_+2:end); dNdxn_time_Corrected_NormalN = JNLt_Corrected_NormalN(N_ + 1:end, 2*H_+2:end);
 
 for i = 1:3
     fig = figure; %('PaperOrientation','landscape','PaperUnits','centimeters','PaperPosition', 100 * [0 0 29.7 21], 'PaperSize',[29.7 21] * 100);
@@ -739,8 +802,8 @@ for i = 1:3
     
     subplot(2,2,1)
     plot(t, dTdxt_time_AN(:, i),'k-',   'LineWidth', 2, 'DisplayName', 'Analytical'), hold on   
-    plot(t, dTdxt_time_NUM(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
-    plot(t_, dTdxt_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
+    plot(t, dTdxt_time__Standard_NormalN(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
+    plot(t_, dTdxt_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -759,8 +822,8 @@ for i = 1:3
 
     subplot(2,2,2)
     plot(t, dTdxn_time_AN(:, i),'k-',   'LineWidth', 2, 'DisplayName', 'Analytical'), hold on    
-    plot(t, dTdxn_time_NUM(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
-    plot(t_, dTdxn_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
+    plot(t, dTdxn_time__Standard_NormalN(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
+    plot(t_, dTdxn_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -779,8 +842,8 @@ for i = 1:3
 
     subplot(2,2,3)
     plot(t, dNdxt_time_AN(:, i),'k-',   'LineWidth', 2, 'DisplayName', 'Analytical'), hold on    
-    plot(t, dNdxt_time_NUM(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
-    plot(t_, dNdxt_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
+    plot(t, dNdxt_time__Standard_NormalN(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
+    plot(t_, dNdxt_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -798,8 +861,8 @@ for i = 1:3
 
     subplot(2,2,4)
     plot(t, dNdxn_time_AN(:, i),'k-',   'LineWidth', 2, 'DisplayName', 'Analytical'), hold on    
-    plot(t, dNdxn_time_NUM(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
-    plot(t_, dNdxn_time_F(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
+    plot(t, dNdxn_time__Standard_NormalN(:, i),'g-.', 'LineWidth', 2, 'DisplayName', 'Numerical, N=256, h=1e-7'), grid on
+    plot(t_, dNdxn_time_Corrected_NormalN(:, i),'r--',  'LineWidth', 2, 'DisplayName', 'Numerical, N=32768, h=1e-3')
     legend show;
     if i == 1
         titlename = 'c}^0}$';
@@ -822,17 +885,17 @@ for i = 1:3
 end
 %% compare 3 Jacobians in time, wrong and corrected Numerical, N = 2^15, h = 1e-3
 clear
-J_OR  = load('P_gap_to_stick_kn=5_N=256_h=1e-7.mat');
+J_Corrected_NormalN  = load('P_gap_to_stick_kn=5_N=256_h=1e-7.mat');
 J_CC = load('P_gap_to_stick_kn=5_N=256_h=1e-7_Corrected.mat');
 J_CZ = load('P_gap_to_stick_kn=5_N=32768_h=1e-3.mat');
 
-JNLt_OR = J_OR.P.JNLt_N;
+JNLt_OR = J_Corrected_NormalN.P.JNLt_N;
 JNLt_CC = J_CC.P.JNLt_N;
 JNLt_CZ = J_CZ.P.JNLt_N;
 
 
-N = J_OR.P.N;
-H = J_OR.P.H;
+N = J_Corrected_NormalN.P.N;
+H = J_Corrected_NormalN.P.H;
 t = (0:(N-1)) * 2 * pi / N;
 t = t';
 
@@ -879,7 +942,7 @@ end
 
 
 %%
-P.JNLt_N = JNLt_N;
+P.JNLt_N = JNLt_Standard_NormalN;
 P.JNLt_A = JNLt_A;
 P.JNL_N = JNL_N;
 P.JNL_A = JNL_A;
@@ -936,7 +999,7 @@ for k = 1:length(figNames)
 end
 %%
 % Set figure size
-fig = figure(1);
+fig = figure(3);
 % resonance curves
 figWidth = 20;
 figHeight = 0.5 * figWidth;

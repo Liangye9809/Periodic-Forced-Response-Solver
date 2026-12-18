@@ -5,6 +5,7 @@ clc
 h = 1e-07;
 for i = 8:8
     N = 2^i;
+    % N = 768;
     t = [0:(N-1)]' * (2*pi/N);
     f_name = 'fi_N_' + string(N) + '_h_' + string(h) + '.mat';
     load(f_name);
