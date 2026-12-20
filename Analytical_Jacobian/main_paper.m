@@ -999,7 +999,7 @@ for k = 1:length(figNames)
 end
 %%
 % Set figure size
-fig = figure(3);
+fig = figure(1);
 % resonance curves
 figWidth = 20;
 figHeight = 0.5 * figWidth;
