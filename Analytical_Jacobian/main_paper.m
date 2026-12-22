@@ -999,9 +999,13 @@ for k = 1:length(figNames)
 end
 %%
 % Set figure size
-fig = figure(1);
+fig = figure(2);
 % resonance curves
-figWidth = 20;
+% figWidth = 20;
+% figHeight = 0.5 * figWidth;
+
+% resonance curves zoom in ASME
+figWidth = 25;
 figHeight = 0.5 * figWidth;
 
 

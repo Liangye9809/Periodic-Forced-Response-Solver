@@ -301,9 +301,9 @@ ylabel('Amplitude');
 xlabel('Frequency $\Omega$');
 legend show;
 yyaxis right
-stem(P.Adof(:, 1), P.k_cont', 'DisplayName', 'Number of iteration'), hold on;
+stem(P.Adof(:, 1), P.k_cont', 'DisplayName', 'Number of iterations', 'Color', 'g'), hold on;
 ylim([0,12]);
-ylabel('Number of iteration');
+ylabel('Number of iterations');
 %%
 figure(501)
 plot(P.Adof(:, 1), P.Adof(:, 3), 'LineWidth', 2), hold on, grid on;
@@ -312,15 +312,15 @@ plot(P.Adof(:, 1), P.Adof(:, 5), 'LineWidth', 2), hold on, grid on;
 figure(502)
 plot(P.Adof(:, 1), P.Adof(:, 3), 'LineWidth', 2), hold on, grid on;
 
-figure(503)
-ind_gap_stick = find(P.gap_cont == 1 & (P.slipP_cont + P.slipM_cont) == 0);
-ind_gap = find(P.gap_cont == 1);
-ind_slip = find(P.slipP_cont == 1);
-ind_purestick = find(P.stick_cont == 1 & P.gap_cont == 0 & (P.slipP_cont + P.slipM_cont) == 0);
-
-% plot(P.Adof(ind_gap_stick, 1), P.Adof(ind_gap_stick, 3), 'ko', 'DisplayName', 'slip points');
-plot(P.Adof(ind_gap, 1), P.Adof(ind_gap, 5), 'ko', 'DisplayName', 'slip points');
-plot(P.Adof(ind_slip, 1), P.Adof(ind_slip, 5), 'ro', 'DisplayName', 'slip points');
-plot(P.Adof(ind_purestick, 1), P.Adof(ind_purestick, 5), 'bo', 'DisplayName', 'slip points');
+% figure(503)
+% ind_gap_stick = find(P.gap_cont == 1 & (P.slipP_cont + P.slipM_cont) == 0);
+% ind_gap = find(P.gap_cont == 1);
+% ind_slip = find(P.slipP_cont == 1);
+% ind_purestick = find(P.stick_cont == 1 & P.gap_cont == 0 & (P.slipP_cont + P.slipM_cont) == 0);
+% 
+% % plot(P.Adof(ind_gap_stick, 1), P.Adof(ind_gap_stick, 3), 'ko', 'DisplayName', 'slip points');
+% plot(P.Adof(ind_gap, 1), P.Adof(ind_gap, 5), 'ko', 'DisplayName', 'slip points');
+% plot(P.Adof(ind_slip, 1), P.Adof(ind_slip, 5), 'ro', 'DisplayName', 'slip points');
+% plot(P.Adof(ind_purestick, 1), P.Adof(ind_purestick, 5), 'bo', 'DisplayName', 'slip points');
 
 
